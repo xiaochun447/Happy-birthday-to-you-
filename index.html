@@ -1,0 +1,1136 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>张宇晴 生日快乐 - 终极完整版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+    #mainCanvas { z-index: 1; } 
+    #textCanvas { z-index: 999; }
+    
+    /* 加载提示 */
+    #loading {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 16px;
+        pointer-events: none;
+        transition: opacity 0.5s;
+        z-index: 2000;
+    }
+
+    /* === 第二页：祝福语容器 === */
+    #page2 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: radial-gradient(circle at center, #1a0b2e 0%, #000000 100%);
+        z-index: 3000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.5s ease-in-out;
+        flex-direction: column;
+    }
+
+    #page2.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 40px;
+        max-width: 600px;
+        text-align: center;
+        box-shadow: 0 0 30px rgba(255, 105, 180, 0.2);
+        transform: translateY(30px);
+        transition: transform 1s ease-out;
+        color: #fff;
+        margin: 20px;
+    }
+
+    #page2.active .card {
+        transform: translateY(0);
+    }
+
+    .card h1 {
+        font-size: 28px;
+        margin-bottom: 20px;
+        background: linear-gradient(to right, #ff9a9e, #fecfef, #fecfef);
+        -webkit-background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 10px rgba(255, 154, 158, 0.5);
+    }
+
+    .card p {
+        font-size: 16px;
+        line-height: 1.8;
+        color: #e0e0e0;
+        margin-bottom: 30px;
+        text-align: left;
+        text-indent: 2em;
+    }
+
+    .signature {
+        text-align: right;
+        font-style: italic;
+        color: #aaa;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .btn-next {
+        margin-top: 30px;
+        padding: 12px 40px;
+        background: linear-gradient(45deg, #ff6b6b, #f06595);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(240, 101, 149, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+    }
+
+    .btn-next:active {
+        transform: scale(0.95);
+    }
+
+    /* === 第三页：惊喜互动页 === */
+    #page3 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(to bottom, #ffdde1, #ee9ca7);
+        z-index: 4000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1s ease-in-out;
+        overflow: hidden;
+    }
+
+    #page3.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .bg-heart {
+        position: absolute;
+        color: rgba(255, 255, 255, 0.6);
+        animation: floatUp linear infinite;
+        bottom: -50px;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        20% { opacity: 0.8; }
+        100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+
+    .cute-character {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin-bottom: 20px;
+        animation: bounceSoft 3s infinite ease-in-out;
+        filter: drop-shadow(0 10px 15px rgba(255, 107, 107, 0.3));
+        transition: transform 0.3s;
+    }
+    
+    .cute-character:active {
+        transform: scale(0.95);
+    }
+
+    @keyframes bounceSoft {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    .invite-text {
+        font-size: 22px;
+        color: #d63384;
+        font-weight: 800;
+        margin-bottom: 40px;
+        text-align: center;
+        padding: 0 20px;
+        text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+        letter-spacing: 1px;
+        line-height: 1.4;
+    }
+
+    .btn-group {
+        position: relative;
+        width: 320px;
+        height: 80px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-option {
+        padding: 15px 50px;
+        border: none;
+        border-radius: 50px;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: absolute;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        outline: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+        background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+        color: #fff;
+        left: 50%;
+        transform: translateX(-160px);
+        z-index: 20;
+        border: 2px solid #fff;
+    }
+    
+    .btn-yes:active {
+        transform: translateX(-160px) scale(0.95);
+    }
+
+    .btn-no {
+        background: linear-gradient(45deg, #a1c4fd, #c2e9fb);
+        color: #fff;
+        left: 50%;
+        transform: translateX(80px);
+        z-index: 20;
+        border: 2px solid #fff;
+    }
+
+    /* 成功后的全屏特效 (过渡用) */
+    #success-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        z-index: 5000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+    }
+    #success-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    #success-overlay h2 {
+        font-size: 36px;
+        background: linear-gradient(to right, #ff416c, #ff4b2b);
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 20px;
+        animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-align: center;
+        padding: 0 20px;
+    }
+    #success-overlay p {
+        font-size: 18px;
+        color: #555;
+        margin-bottom: 30px;
+        text-align: center;
+        padding: 0 20px;
+    }
+    
+    /* 新增：揭晓惊喜按钮 */
+    .btn-reveal {
+        margin-top: 20px;
+        padding: 15px 40px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+        animation: pulse 2s infinite;
+    }
+    
+    .btn-reveal:active {
+        transform: scale(0.95);
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes popIn {
+        from { transform: scale(0.5); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    #click-hint {
+        position: absolute;
+        bottom: 30px;
+        width: 100%;
+        text-align: center;
+        color: rgba(255,255,255,0.5);
+        font-size: 14px;
+        z-index: 2000;
+        animation: fadeHint 2s infinite;
+        pointer-events: none;
+    }
+    @keyframes fadeHint {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.8; }
+    }
+
+    /* === 第五页：代码雨爱心 (全新独立页面) === */
+    #page5 {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: #000;
+        z-index: 7000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 2s ease-in-out;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    #page5.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    #heartCanvas {
+        z-index: 1;
+    }
+    #center-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: cyan;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 25px;
+        font-weight: bold;
+        z-index: 2;
+        pointer-events: none;
+        text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+        display: none;
+        text-align: center;
+        white-space: nowrap;
+    }
+</style>
+</head>
+<body>
+
+<div id="loading">加载中...</div>
+<div id="click-hint">点击屏幕或等待烟花结束查看祝福 ✨</div>
+
+<!-- 第一页画布 -->
+<canvas id="mainCanvas"></canvas>
+<canvas id="textCanvas"></canvas>
+
+<!-- 第二页：祝福语 -->
+<div id="page2">
+    <div class="card">
+        <h1>🎂 张宇晴，生日快乐！ 🎂</h1>
+        <p>
+            你是我一生只会遇见一次的惊喜。<br>
+            愿这一岁的你，眼里有光，心中有爱。<br>
+            愿所有的幸运都不期而遇，所有的美好都如约而至。<br>
+            不管未来多远，愿你始终像今天一样，灿烂如烟花，温暖如星光。<br>
+            祝你岁岁平安，万事顺意，生日快乐！
+        </p>
+        <div class="signature">—— 永远支持你的人(韩晓春)</div>
+        
+        <button class="btn-next" onclick="goToPage3()">✨ 还有一个惊喜 ✨</button>
+    </div>
+</div>
+
+<!-- 第三页：惊喜互动 -->
+<div id="page3">
+    <div id="hearts-container"></div>
+    <div class="cute-character">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="60" cy="50" rx="25" ry="45" fill="#fff" stroke="#ffb7b2" stroke-width="3"/>
+            <ellipse cx="60" cy="50" rx="15" ry="30" fill="#ffb7b2"/>
+            <ellipse cx="140" cy="50" rx="25" ry="45" fill="#fff" stroke="#ffb7b2" stroke-width="3"/>
+            <ellipse cx="140" cy="50" rx="15" ry="30" fill="#ffb7b2"/>
+            <circle cx="100" cy="110" r="70" fill="#fff" stroke="#ffb7b2" stroke-width="3"/>
+            <circle cx="70" cy="120" r="10" fill="#ffc4c4" opacity="0.8"/>
+            <circle cx="130" cy="120" r="10" fill="#ffc4c4" opacity="0.8"/>
+            <circle id="eye-left" cx="80" cy="100" r="8" fill="#333"/>
+            <circle id="eye-right" cx="120" cy="100" r="8" fill="#333"/>
+            <circle cx="82" cy="98" r="3" fill="#fff"/>
+            <circle cx="122" cy="98" r="3" fill="#fff"/>
+            <path id="mouth" d="M 90 125 Q 100 135 110 125" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="100" cy="115" r="5" fill="#333"/>
+            <circle cx="50" cy="150" r="15" fill="#fff" stroke="#ffb7b2" stroke-width="3"/>
+            <circle cx="150" cy="150" r="15" fill="#fff" stroke="#ffb7b2" stroke-width="3"/>
+        </svg>
+    </div>
+    <div class="invite-text">小成向你发送了一封<br>“专属对象邀请函” 💌</div>
+    <div class="btn-group">
+        <button class="btn-option btn-yes" id="btnYes" onclick="acceptInvite()">好呀</button>
+        <button class="btn-option btn-no" id="btnNo" ontouchstart="makeSad()" ontouchend="makeHappy()" onmouseover="makeSad()" onmouseout="makeHappy()" onclick="moveButton()">不要</button>
+    </div>
+</div>
+
+<!-- 成功过渡层 (带揭晓按钮) -->
+<div id="success-overlay">
+    <h2>🎉 嘿嘿，就知道你会同意！ 🎉</h2>
+    <p>余生请多指教啦~ ❤️</p>
+    <div style="font-size: 60px; animation: bounceSoft 1s infinite;">🌹</div>
+    <!-- 新增按钮 -->
+    <button class="btn-reveal" onclick="goToPage5()">✨ 点击揭晓最终惊喜 ✨</button>
+</div>
+
+<!-- 第五页：代码雨爱心 -->
+<div id="page5">
+    <canvas id="heartCanvas"></canvas>
+    <div id="center-text">I Love You!</div>
+</div>
+
+<script>
+/**
+ * 全局控制变量
+ */
+let showPage2Triggered = false;
+let showPage3Triggered = false;
+let showPage5Triggered = false;
+
+function goToPage2() {
+    if (showPage2Triggered) return;
+    showPage2Triggered = true;
+    document.getElementById('click-hint').style.display = 'none';
+    const page2 = document.getElementById('page2');
+    page2.classList.add('active');
+    createBackgroundStars();
+}
+
+function goToPage3() {
+    if (showPage3Triggered) return;
+    showPage3Triggered = true;
+    document.getElementById('page2').style.opacity = '0';
+    document.getElementById('page2').style.pointerEvents = 'none';
+    const page3 = document.getElementById('page3');
+    page3.classList.add('active');
+    startHeartRain();
+    showPage2Triggered = true; 
+}
+
+// 监听点击事件
+document.body.addEventListener('click', (e) => {
+    if(e.target.tagName === 'BUTTON') return;
+    if (!showPage2Triggered) {
+        goToPage2();
+    }
+});
+
+function createBackgroundStars() {
+    const page2 = document.getElementById('page2');
+    for(let i=0; i<50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 3 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+        star.style.animationDelay = `${Math.random() * 2}s`;
+        page2.appendChild(star);
+    }
+}
+
+// === 第三页逻辑 ===
+function makeSad() {
+    document.getElementById('eye-left').setAttribute('d', 'M 75,105 Q 80,95 85,105');
+    document.getElementById('eye-left').setAttribute('stroke', '#333');
+    document.getElementById('eye-left').setAttribute('fill', 'none');
+    document.getElementById('eye-left').setAttribute('stroke-width', '3');
+    document.getElementById('eye-right').setAttribute('d', 'M 115,105 Q 120,95 125,105');
+    document.getElementById('eye-right').setAttribute('stroke', '#333');
+    document.getElementById('eye-right').setAttribute('fill', 'none');
+    document.getElementById('eye-right').setAttribute('stroke-width', '3');
+    document.getElementById('mouth').setAttribute('d', 'M 90,135 Q 100,125 110,135');
+    
+    let tearLeft = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    tearLeft.setAttribute("d", "M85,115 Q83,125 87,128 Q89,125 87,115 Z");
+    tearLeft.setAttribute("fill", "#4fc3f7");
+    tearLeft.setAttribute("opacity", "0.8");
+    tearLeft.setAttribute("id", "tear-left");
+    document.querySelector('svg').appendChild(tearLeft);
+    
+    let tearRight = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    tearRight.setAttribute("d", "M115,115 Q113,125 117,128 Q119,125 117,115 Z");
+    tearRight.setAttribute("fill", "#4fc3f7");
+    tearRight.setAttribute("opacity", "0.8");
+    tearRight.setAttribute("id", "tear-right");
+    document.querySelector('svg').appendChild(tearRight);
+    
+    let highlightLeft = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    highlightLeft.setAttribute("cx", "84");
+    highlightLeft.setAttribute("cy", "118");
+    highlightLeft.setAttribute("r", "1.5");
+    highlightLeft.setAttribute("fill", "#fff");
+    highlightLeft.setAttribute("id", "highlight-left");
+    document.querySelector('svg').appendChild(highlightLeft);
+    
+    let highlightRight = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    highlightRight.setAttribute("cx", "114");
+    highlightRight.setAttribute("cy", "118");
+    highlightRight.setAttribute("r", "1.5");
+    highlightRight.setAttribute("fill", "#fff");
+    highlightRight.setAttribute("id", "highlight-right");
+    document.querySelector('svg').appendChild(highlightRight);
+}
+
+function makeHappy() {
+    document.getElementById('eye-left').setAttribute('d', '');
+    document.getElementById('eye-left').setAttribute('fill', '#333');
+    document.getElementById('eye-left').setAttribute('stroke', 'none');
+    document.getElementById('eye-right').setAttribute('d', '');
+    document.getElementById('eye-right').setAttribute('fill', '#333');
+    document.getElementById('eye-right').setAttribute('stroke', 'none');
+    document.getElementById('mouth').setAttribute('d', 'M 90 125 Q 100 135 110 125');
+    const elementsToRemove = ['tear-left', 'tear-right', 'highlight-left', 'highlight-right'];
+    elementsToRemove.forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.remove();
+    });
+}
+
+function startHeartRain() {
+    const container = document.getElementById('hearts-container');
+    setInterval(() => {
+        const heart = document.createElement('div');
+        heart.className = 'bg-heart';
+        heart.innerHTML = '❤';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+        heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        container.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 6000);
+    }, 300);
+}
+
+const btnNo = document.getElementById('btnNo');
+const btnYes = document.getElementById('btnYes');
+
+function moveButton() {
+    const btnRect = btnNo.getBoundingClientRect();
+    const maxX = window.innerWidth - btnRect.width - 40;
+    const maxY = window.innerHeight - btnRect.height - 40;
+    let newX = Math.random() * (maxX - 20) + 20;
+    let newY = Math.random() * (maxY - 20) + 20;
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = newX + 'px';
+    btnNo.style.top = newY + 'px';
+    btnNo.style.transform = 'none';
+    const texts = ["点不到~", "再试试？", "手速太慢啦", "略略略", "不许拒绝!"];
+    if(Math.random() > 0.6) {
+        btnNo.innerText = texts[Math.floor(Math.random() * texts.length)];
+        btnNo.style.background = `linear-gradient(45deg, #${Math.floor(Math.random()*16777215).toString(16)}, #${Math.floor(Math.random()*16777215).toString(16)})`;
+    }
+    makeSad();
+    setTimeout(makeHappy, 1000);
+}
+
+function acceptInvite() {
+    makeHappy();
+    const overlay = document.getElementById('success-overlay');
+    overlay.classList.add('show');
+}
+
+function goToPage5() {
+    if(showPage5Triggered) return;
+    showPage5Triggered = true;
+    
+    // 隐藏第三页和成功层
+    document.getElementById('page3').style.opacity = '0';
+    document.getElementById('success-overlay').style.opacity = '0';
+    
+    const page5 = document.getElementById('page5');
+    page5.classList.add('active');
+    document.getElementById('center-text').style.display = 'block';
+    
+    // 关键修复：确保画布尺寸正确
+    resizeHeartCanvas();
+    startHeartAnimation();
+}
+
+/**
+ * 第一部分：3D 烟花引擎
+ */
+var pi = Math.PI;
+var ctx, canvas, cx, cy;
+var playerZ = -25;
+var playerX = playerY = playerVX = playerVY = playerVZ = pitch = yaw = pitchV = yawV = 0;
+var scale = 400;
+var seedTimer = 0; seedInterval = 8, seedLife = 80; gravity = .03;
+var seeds = [];
+var sparks = [];
+var frames = 0;
+var sparkPics = [];
+
+function initVars() {
+    canvas = document.getElementById("mainCanvas");
+    ctx = canvas.getContext("2d");
+    resizeCanvas();
+    generateSparkImages();
+    initAudio();
+    document.getElementById('loading').style.opacity = 0;
+    setTimeout(() => { if(!showPage2Triggered) goToPage2(); }, 12000); 
+}
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cx = canvas.width / 2;
+    cy = canvas.height / 2;
+}
+window.addEventListener('resize', resizeCanvas);
+
+function generateSparkImages() {
+    const colors = ["#f84", "#84f", "#8ff", "#fff", "#4f8", "#f44", "#ff8", "#44f", "#f0f", "#0ff"];
+    for (let i = 0; i < 10; i++) {
+        let c = document.createElement('canvas');
+        c.width = 16; c.height = 16;
+        let x = c.getContext('2d');
+        x.beginPath();
+        x.arc(8, 8, 8, 0, Math.PI * 2);
+        x.fillStyle = colors[i];
+        x.fill();
+        sparkPics.push(c);
+    }
+}
+
+var audioCtx;
+function initAudio() {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+}
+function playExplosionSound() {
+    if (!audioCtx || showPage3Triggered) return;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(100 + Math.random()*50, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.3);
+}
+
+function rasterizePoint(x,y,z){
+    var p,d;
+    x-=playerX; y-=playerY; z-=playerZ;
+    p=Math.atan2(x,z); d=Math.sqrt(x*x+z*z);
+    x=Math.sin(p-yaw)*d; z=Math.cos(p-yaw)*d;
+    p=Math.atan2(y,z); d=Math.sqrt(y*y+z*z);
+    y=Math.sin(p-pitch)*d; z=Math.cos(p-pitch)*d;
+    var rx1=-1000,ry1=1,rx2=1000,ry2=1,rx3=0,ry3=0,rx4=x,ry4=z,uc=(ry4-ry3)*(rx2-rx1)-(rx4-rx3)*(ry2-ry1);
+    if(!uc) return {x:0,y:0,d:-1};
+    var ua=((rx4-rx3)*(ry1-ry3)-(ry4-ry3)*(rx1-rx3))/uc;
+    var ub=((rx2-rx1)*(ry1-ry3)-(ry2-ry1)*(rx1-rx3))/uc;
+    if(!z)z=.000000001;
+    if(ua>0&&ua<1&&ub>0&&ub<1){
+        return { x:cx+(rx1+ua*(rx2-rx1))*scale, y:cy+y/z*scale, d:Math.sqrt(x*x+y*y+z*z) };
+    }else{
+        return { x:cx+(rx1+ua*(rx2-rx1))*scale, y:cy+y/z*scale, d:-1 };
+    }
+}
+
+function spawnSeed(){
+    seed=new Object();
+    seed.x=-50+Math.random()*100;
+    seed.y=25;
+    seed.z=-50+Math.random()*100;
+    seed.vx=.1-Math.random()*.2;
+    seed.vy=-1.5;
+    seed.vz=.1-Math.random()*.2;
+    seed.born=frames;
+    seeds.push(seed);
+}
+
+function splode(x,y,z){
+    if(showPage2Triggered) return; 
+    playExplosionSound();
+    t=5+parseInt(Math.random()*80);
+    sparkV=1+Math.random()*2;
+    type=parseInt(Math.random()*3);
+    var pic1, pic2, pic3;
+    switch(type){
+        case 0: pic1=parseInt(Math.random()*10); break;
+        case 1: pic1=parseInt(Math.random()*10); do{ pic2=parseInt(Math.random()*10); }while(pic2==pic1); break;
+        case 2: pic1=parseInt(Math.random()*10); do{ pic2=parseInt(Math.random()*10); }while(pic2==pic1); do{ pic3=parseInt(Math.random()*10); }while(pic3==pic1 || pic3==pic2); break;
+    }
+    for(m=1;m<t;++m){
+        spark=new Object();
+        spark.x=x; spark.y=y; spark.z=z;
+        p1=pi*2*Math.random(); p2=pi*Math.random();
+        v=sparkV*(1+Math.random()/6)
+        spark.vx=Math.sin(p1)*Math.sin(p2)*v;
+        spark.vz=Math.cos(p1)*Math.sin(p2)*v;
+        spark.vy=Math.cos(p2)*v;
+        switch(type){
+            case 0: spark.img=sparkPics[pic1]; break;
+            case 1: spark.img=sparkPics[parseInt(Math.random()*2)?pic1:pic2]; break;
+            case 2: switch(parseInt(Math.random()*3)){ case 0: spark.img=sparkPics[pic1]; break; case 1: spark.img=sparkPics[pic2]; break; case 2: spark.img=sparkPics[pic3]; break; } break;
+        }
+        spark.radius=15+Math.random()*25;
+        spark.alpha=1;
+        spark.trail=[];
+        sparks.push(spark);
+    }
+}
+
+function doLogic(){
+    if(showPage2Triggered) return;
+    if(seedTimer<frames){
+        seedTimer=frames+seedInterval*Math.random()*10;
+        spawnSeed();
+    }
+    for(i=0;i<seeds.length;++i){
+        seeds[i].vy+=gravity;
+        seeds[i].x+=seeds[i].vx;
+        seeds[i].y+=seeds[i].vy;
+        seeds[i].z+=seeds[i].vz;
+        if(frames-seeds[i].born>seedLife){
+            splode(seeds[i].x,seeds[i].y,seeds[i].z);
+            seeds.splice(i,1);
+        }
+    }
+    for(i=0;i<sparks.length;++i){
+        if(sparks[i].alpha>0 && sparks[i].radius>3){
+            sparks[i].alpha-=.015;
+            sparks[i].radius/=1.03;
+            sparks[i].vy+=gravity;
+            point=new Object();
+            point.x=sparks[i].x; point.y=sparks[i].y; point.z=sparks[i].z;
+            if(sparks[i].trail.length){
+                x=sparks[i].trail[sparks[i].trail.length-1].x;
+                y=sparks[i].trail[sparks[i].trail.length-1].y;
+                z=sparks[i].trail[sparks[i].trail.length-1].z;
+                d=((point.x-x)*(point.x-x)+(point.y-y)*(point.y-y)+(point.z-z)*(point.z-z));
+                if(d>4){ sparks[i].trail.push(point); }
+            }else{ sparks[i].trail.push(point); }
+            if(sparks[i].trail.length>3)sparks[i].trail.splice(0,1);
+            sparks[i].x+=sparks[i].vx;
+            sparks[i].y+=sparks[i].vy;
+            sparks[i].z+=sparks[i].vz;
+            sparks[i].vx/=1.08;
+            sparks[i].vy/=1.08;
+            sparks[i].vz/=1.08;
+        }else{ sparks.splice(i,1); }
+    }
+    p=Math.atan2(playerX,playerZ);
+    d=Math.sqrt(playerX*playerX+playerZ*playerZ);
+    d+=Math.sin(frames/80)/1.25;
+    t=Math.sin(frames/200)/40;
+    playerX=Math.sin(p+t)*d;
+    playerZ=Math.cos(p+t)*d;
+    yaw=pi+p+t;
+}
+
+function draw(){
+    if(showPage2Triggered) return;
+    ctx.clearRect(0,0,cx*2,cy*2);
+    ctx.fillStyle="#ff8";
+    for(i=-100;i<100;i+=6){
+        for(j=-100;j<100;j+=8){
+            x=i;z=j;y=25;
+            point=rasterizePoint(x,y,z);
+            if(point.d!=-1){
+                size=150/(1+point.d);
+                d = Math.sqrt(x * x + z * z);
+                a = 0.75 - Math.pow(d / 100, 6) * 0.75;
+                if(a>0){ ctx.globalAlpha = a; ctx.fillRect(point.x-size/2,point.y-size/2,size,size); }
+            }
+        }
+    }
+    ctx.globalAlpha=1;
+    for(i=0;i<seeds.length;++i){
+        point=rasterizePoint(seeds[i].x,seeds[i].y,seeds[i].z);
+        if(point.d!=-1){
+            size=120/(1+point.d);
+            ctx.fillRect(point.x-size/2,point.y-size/2,size,size);
+        }
+    }
+    point1=new Object();
+    for(i=0;i<sparks.length;++i){
+        point=rasterizePoint(sparks[i].x,sparks[i].y,sparks[i].z);
+        if(point.d!=-1){
+            size=sparks[i].radius*120/(1+point.d);
+            if(sparks[i].alpha<0)sparks[i].alpha=0;
+            if(sparks[i].trail.length){
+                point1.x=point.x; point1.y=point.y;
+                ctx.strokeStyle = "#fff"; 
+                for(j=sparks[i].trail.length-1;j>=0;--j){
+                    point2=rasterizePoint(sparks[i].trail[j].x,sparks[i].trail[j].y,sparks[i].trail[j].z);
+                    if(point2.d!=-1){
+                        ctx.globalAlpha=j/sparks[i].trail.length*sparks[i].alpha/2;
+                        ctx.beginPath();
+                        ctx.moveTo(point1.x,point1.y);
+                        ctx.lineWidth=1+sparks[i].radius*5/(sparks[i].trail.length-j)/(1+point2.d);
+                        ctx.lineTo(point2.x,point2.y);
+                        ctx.stroke();
+                        point1.x=point2.x; point1.y=point2.y;
+                    }
+                }
+            }
+            ctx.globalAlpha=sparks[i].alpha;
+            ctx.drawImage(sparks[i].img,point.x-size/2,point.y-size/2,size,size);
+        }
+    }
+}
+
+function frame(){
+    if(frames>100000){ seedTimer=0; frames=0; }
+    frames++;
+    draw();
+    doLogic();
+    requestAnimationFrame(frame);
+}
+
+initVars();
+frame();
+
+/**
+ * 第二部分：高清像素文字特效
+ */
+const textCanvas = document.getElementById('textCanvas');
+const textCtx = textCanvas.getContext('2d');
+let textParticles = [];
+let showText = false;
+
+function resizeTextCanvas() {
+    textCanvas.width = window.innerWidth;
+    textCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeTextCanvas);
+resizeTextCanvas();
+
+class TextParticle {
+    constructor(x, y, baseHue) {
+        this.x = x;
+        this.y = y;
+        this.baseHue = baseHue;
+        this.life = 2000;
+        this.size = 2.5;
+        this.vx = (Math.random() - 0.5) * 0.3;
+        this.vy = (Math.random() - 0.5) * 0.3;
+    }
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life--;
+        const hue = (Date.now() / 15 + this.baseHue) % 360;
+        this.color = `hsl(${hue}, 100%, 65%)`;
+    }
+    draw(ctx) {
+        if (this.life <= 0) return;
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = 1;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+        if (Math.random() > 0.7) {
+            ctx.globalAlpha = 0.2;
+            ctx.fillRect(this.x - this.vx*3, this.y - this.vy*3, this.size, this.size);
+        }
+    }
+}
+
+function createTextShape(text, centerX, centerY, fontSize) {
+    const tempC = document.createElement('canvas');
+    const tempCtx = tempC.getContext('2d');
+    tempC.width = 800;
+    tempC.height = 400;
+    tempCtx.font = `bold ${fontSize}px "Microsoft YaHei", sans-serif`;
+    tempCtx.textAlign = 'center';
+    tempCtx.textBaseline = 'middle';
+    tempCtx.fillStyle = '#FFF';
+    const lines = text.split('\n');
+    const lineHeight = fontSize * 1.4;
+    const totalHeight = lines.length * lineHeight;
+    const startYOffset = (400 - totalHeight) / 2 + fontSize/2;
+    lines.forEach((line, i) => {
+        tempCtx.fillText(line, 400, startYOffset + i * lineHeight);
+    });
+    const imageData = tempCtx.getImageData(0, 0, 800, 400);
+    const data = imageData.data;
+    const step = 3;
+    for (let y = 0; y < 400; y += step) {
+        for (let x = 0; x < 800; x += step) {
+            const index = (y * 800 + x) * 4;
+            if (data[index + 3] > 128) {
+                const screenX = centerX + (x - 400);
+                const screenY = centerY + (y - 200);
+                const lineIndex = Math.floor(y / (lineHeight));
+                const baseHue = lineIndex === 0 ? 60 : 330;
+                textParticles.push(new TextParticle(screenX, screenY, baseHue));
+            }
+        }
+    }
+}
+
+function createHeartShape(cx, cy) {
+    const points = 200;
+    for (let i = 0; i < points; i++) {
+        const t = (i / points) * Math.PI * 2;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+        const scale = 3.5;
+        const hx = cx + x * scale - 50;
+        const hy = cy + y * scale;
+        const hx2 = cx + x * scale + 50;
+        textParticles.push(new TextParticle(hx, hy, 300));
+        textParticles.push(new TextParticle(hx2, hy, 300));
+    }
+}
+
+function drawCustomText() {
+    if (showPage2Triggered) {
+        textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+        return;
+    }
+    if (!showText) {
+        if (frames > 200) { 
+            showText = true;
+            createTextShape("张宇晴\n生日快乐", textCanvas.width/2, textCanvas.height/2 - 50, 70);
+            setTimeout(() => {
+                if(!showPage2Triggered) createHeartShape(textCanvas.width/2, textCanvas.height/2 + 100);
+            }, 800);
+        }
+        requestAnimationFrame(drawCustomText);
+        return;
+    }
+    textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    textCtx.globalCompositeOperation = 'lighter';
+    for (let i = textParticles.length - 1; i >= 0; i--) {
+        const p = textParticles[i];
+        p.update();
+        p.draw(textCtx);
+        if (p.life <= 0) textParticles.splice(i, 1);
+    }
+    requestAnimationFrame(drawCustomText);
+}
+
+drawCustomText();
+
+/**
+ * 第五部分：代码雨爱心逻辑 (修复命名冲突)
+ */
+const heartCanvas = document.getElementById('heartCanvas');
+const heartCtx = heartCanvas.getContext('2d');
+let heartx, hearty;
+const side = 11;
+const heartcolor = "#ff0000";
+
+function resizeHeartCanvas() {
+    heartCanvas.width = window.innerWidth;
+    heartCanvas.height = window.innerHeight;
+    heartx = heartCanvas.width / 2;
+    hearty = heartCanvas.height / 2;
+}
+window.addEventListener('resize', resizeHeartCanvas);
+
+function random() { return Math.random(); }
+function sin(t) { return Math.sin(t); }
+function cos(t) { return Math.cos(t); }
+function log(t) { return Math.log(t); }
+function my_pi() { return Math.PI; } // 修复：重命名函数，避免与 Math.PI 冲突
+function abs(t) { return Math.abs(t); }
+function floor(t) { return Math.floor(t); }
+
+function heartFunction(t, shrinkRatio = side) {
+    let x = 16 * (sin(t) ** 3);
+    let y = -(13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t));
+    x *= shrinkRatio;
+    y *= shrinkRatio;
+    x += heartx;
+    y += hearty;
+    return { x: floor(x), y: floor(y) };
+}
+
+function scatterInside(x, y, beta = 0.15) {
+    let ratioX = -beta * log(random());
+    let ratioY = -beta * log(random());
+    let dx = ratioX * (x - heartx);
+    let dy = ratioY * (y - hearty);
+    return { x: x - dx, y: y - dy };
+}
+
+function shrink(x, y, ratio) {
+    let force = -1 / (((x - heartx) ** 2 + (y - hearty) ** 2) ** 0.6);
+    let dx = ratio * force * (x - heartx);
+    let dy = ratio * force * (y - hearty);
+    return { x: x - dx, y: y - dy };
+}
+
+function curve(p) {
+    return 2 * (2 * sin(4 * p)) / (2 * my_pi()); // 修复：使用新函数名
+}
+
+function calcPosition(x, y, ratio) {
+    let force = 1 / (((x - heartx) ** 2 + (y - hearty) ** 2) ** 0.520);
+    let dx = ratio * force * (x - heartx) + (floor(random() * 3) - 1);
+    let dy = ratio * force * (y - hearty) + (floor(random() * 3) - 1);
+    return { x: x - dx, y: y - dy };
+}
+
+class Heart {
+    constructor(generateFrame = 20) {
+        this._points = [];
+        this._edgeDiffusionPoints = [];
+        this._centerDiffusionPoints = [];
+        this.allPoints = {};
+        this.generateFrame = generateFrame;
+        this.build(2000);
+        for (let frame = 0; frame < generateFrame; frame++) {
+            this.calc(frame);
+        }
+    }
+
+    build(number) {
+        // 生成基础点
+        for (let i = 0; i < number; i++) {
+            let t = random() * 2 * my_pi(); // 修复：使用新函数名
+            let pos = heartFunction(t);
+            this._points.push(pos);
+        }
+
+        // 边缘扩散
+        this._points.forEach(p => {
+            for (let i = 0; i < 3; i++) {
+                let newPos = scatterInside(p.x, p.y, 0.05);
+                this._edgeDiffusionPoints.push({x: floor(newPos.x), y: floor(newPos.y)});
+            }
+        });
+
+        // 中心扩散
+        for (let i = 0; i < 4000; i++) {
+            let p = this._points[floor(random() * this._points.length)];
+            let newPos = scatterInside(p.x, p.y, 0.17);
+            this._centerDiffusionPoints.push({x: floor(newPos.x), y: floor(newPos.y)});
+        }
+    }
+
+    calc(generateFrame) {
+        let ratio = 10 * curve(generateFrame / 10 * my_pi()); // 修复：使用新函数名
+        let haloRadius = floor(4 + 6 * (1 + curve(generateFrame / 10 * my_pi()))); // 修复：使用新函数名
+        let haloNumber = floor(3000 + 4000 * abs(curve(generateFrame / 10 * my_pi()) ** 2)); // 修复：使用新函数名
+        let allPoints = [];
+        let heartHaloPoint = new Set();
+
+        // 光环
+        for (let i = 0; i < haloNumber; i++) {
+            let t = random() * 2 * my_pi(); // 修复：使用新函数名
+            let pos = heartFunction(t, 11.6);
+            pos = shrink(pos.x, pos.y, haloRadius);
+            let key = `${pos.x},${pos.y}`;
+            
+            if (!heartHaloPoint.has(key)) {
+                heartHaloPoint.add(key);
+                pos.x += floor(random() * 29) - 14;
+                pos.y += floor(random() * 29) - 14;
+                let size = random() > 0.5 ? 2 : 1;
+                allPoints.push({x: pos.x, y: pos.y, size: size});
+            }
+        }
+
+        // 处理原始点
+        this._points.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 3) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        // 处理边缘点
+        this._edgeDiffusionPoints.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 2) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        // 处理中心点
+        this._centerDiffusionPoints.forEach(p => {
+            let newPos = calcPosition(p.x, p.y, ratio);
+            let size = floor(random() * 2) + 1;
+            allPoints.push({x: newPos.x, y: newPos.y, size: size});
+        });
+
+        this.allPoints[generateFrame] = allPoints;
+    }
+
+    render(frame) {
+        let points = this.allPoints[frame % this.generateFrame];
+        heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+        heartCtx.fillStyle = heartcolor;
+        for (let p of points) {
+            heartCtx.fillRect(p.x, p.y, p.size, p.size);
+        }
+    }
+}
+
+let heartObj = null;
+function startHeartAnimation() {
+    // 确保在动画开始前画布尺寸是正确的
+    resizeHeartCanvas();
+    heartObj = new Heart(20);
+    let frame = 0;
+    function loop() {
+        if(!showPage5Triggered) return;
+        heartObj.render(frame);
+        frame++;
+        setTimeout(() => {
+            requestAnimationFrame(loop);
+        }, 100);
+    }
+    loop();
+}
+
+</script>
+</body>
+</html>
